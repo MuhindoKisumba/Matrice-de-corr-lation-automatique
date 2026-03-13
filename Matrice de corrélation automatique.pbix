@@ -1,0 +1,68 @@
+--------------------------------------------
+-- TABLE DES VARIABLES
+--------------------------------------------
+Variables =
+DATATABLE(
+    "Variable", STRING,
+    {
+        {"Ventes"},
+        {"Publicite"},
+        {"Clients"},
+        {"Profit"}
+    }
+)
+
+--------------------------------------------
+-- MESURE CORRELATION MATRICE
+--------------------------------------------
+Correlation Matrix =
+VAR VarX = SELECTEDVALUE(Variables[Variable])
+VAR VarY = SELECTEDVALUE(Variables[Variable])
+
+VAR TableCalc =
+    ADDCOLUMNS(
+        ALL('TableData'),
+        "X",
+        SWITCH(
+            TRUE(),
+            VarX = "Ventes", 'TableData'[Ventes],
+            VarX = "Publicite", 'TableData'[Publicite],
+            VarX = "Clients", 'TableData'[Clients],
+            VarX = "Profit", 'TableData'[Profit]
+        ),
+        "Y",
+        SWITCH(
+            TRUE(),
+            VarY = "Ventes", 'TableData'[Ventes],
+            VarY = "Publicite", 'TableData'[Publicite],
+            VarY = "Clients", 'TableData'[Clients],
+            VarY = "Profit", 'TableData'[Profit]
+        )
+    )
+
+VAR Covariance =
+    COVARIANCE.P(
+        SELECTCOLUMNS(TableCalc,"X",[X]),
+        SELECTCOLUMNS(TableCalc,"Y",[Y])
+    )
+
+VAR StdX =
+    STDEV.P(
+        SELECTCOLUMNS(TableCalc,"X",[X])
+    )
+
+VAR StdY =
+    STDEV.P(
+        SELECTCOLUMNS(TableCalc,"Y",[Y])
+    )
+
+RETURN
+DIVIDE(Covariance , StdX * StdY)
+
+--------------------------------------------
+-- UTILISATION DANS VISUEL MATRIX
+--------------------------------------------
+-- Rows    : Variables[Variable]
+-- Columns : Variables[Variable]
+-- Values  : Correlation Matrix
+--------------------------------------------
